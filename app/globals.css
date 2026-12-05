@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@plugin '@tailwindcss/typography';
 
 @font-face {
   font-family: 'Pretendard';
@@ -16,97 +17,57 @@
     format('woff2');
 }
 
-/* ── Design tokens ─────────────────────────────────────────────────────── */
 @theme {
-  /* Same tone as the particle field's own canvas fill — the page floor
-   * sits just above true black so the starfield stays faintly present. */
-  --color-bg: #1e1f22;
-  --color-text: #dfe1e5;
-  --color-muted: #b7bcc6;
-  --color-faint: #969ba6;
-  --color-accent: #94f4ff;
-
-  --color-line: rgba(255, 255, 255, 0.14);
-  --color-veil: rgba(15, 16, 19, 0.6);
+  --color-bg: #ffffff;
+  --color-text: #1a1a1a;
+  --color-muted: #555;
+  --color-faint: #999;
 
   --font-sans: 'Pretendard', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-
-  --text-body: clamp(0.9rem, 0.86rem + 0.2vw, 1rem);
-
-  --spacing-gutter: clamp(20px, 5.6vw, 80px);
-  --spacing-block: clamp(44px, 5.6vw, 80px);
-  --spacing-stack: clamp(20px, 2.8vw, 40px);
-
-  --ease-site: cubic-bezier(0.33, 1, 0.68, 1);
 }
 
-/* ── Base ──────────────────────────────────────────────────────────────── */
-html {
-  scroll-behavior: smooth;
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #161618;
+    --color-text: #e6e6e6;
+    --color-muted: #a0a0a0;
+    --color-faint: #6b6b6b;
+  }
 }
 
 body {
-  @apply m-0 overflow-x-hidden bg-bg text-text antialiased;
+  @apply bg-bg text-text antialiased;
   font-family: var(--font-sans);
-  font-size: var(--text-body);
-  line-height: 1.7;
+  line-height: 1.75;
 }
 
-::selection {
-  background: rgba(148, 244, 255, 0.3);
-  color: var(--color-text);
+/* Tie the typography plugin's palette to the site tokens so dark mode follows. */
+.prose {
+  --tw-prose-body: var(--color-text);
+  --tw-prose-headings: var(--color-text);
+  --tw-prose-bold: var(--color-text);
+  --tw-prose-links: var(--color-text);
+  --tw-prose-code: var(--color-text);
+  --tw-prose-quotes: var(--color-muted);
+  --tw-prose-quote-borders: color-mix(in srgb, var(--color-text) 15%, transparent);
+  --tw-prose-hr: color-mix(in srgb, var(--color-text) 12%, transparent);
+  --tw-prose-bullets: var(--color-faint);
+  --tw-prose-counters: var(--color-faint);
+  --tw-prose-th-borders: color-mix(in srgb, var(--color-text) 20%, transparent);
+  --tw-prose-td-borders: color-mix(in srgb, var(--color-text) 10%, transparent);
+  --tw-prose-pre-bg: color-mix(in srgb, var(--color-text) 5%, var(--color-bg));
+  --tw-prose-pre-code: var(--color-text);
 }
 
-::-webkit-scrollbar {
-  width: 12px;
+.prose :where(code):not(:where(pre *))::before,
+.prose :where(code):not(:where(pre *))::after {
+  content: none;
 }
 
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.16);
-  border: 3px solid var(--color-bg);
-  border-radius: 8px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.28);
-}
-
-/* The 60% veil every section below the hero lays over the fixed particle
- * canvas — see components/particles/ParticleField. Nothing between body and
- * a section may create its own stacking context, or the canvas sitting at
- * -z-10 gets trapped behind it and vanishes. */
-.bg-veil {
-  background: var(--color-veil);
-}
-
-/* ── Scroll cue drift ──────────────────────────────────────────────────── */
-@keyframes drift {
-  0%,
-  100% {
-    transform: translateY(0);
-    opacity: 0.55;
-  }
-  50% {
-    transform: translateY(6px);
-    opacity: 1;
-  }
-}
-
-/* ── Motion preferences ────────────────────────────────────────────────── */
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
+.prose :where(code):not(:where(pre *)) {
+  padding: 0.15em 0.35em;
+  border-radius: 4px;
+  font-weight: 400;
+  background: color-mix(in srgb, var(--color-text) 7%, transparent);
 }

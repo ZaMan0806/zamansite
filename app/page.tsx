@@ -1,22 +1,23 @@
-import { ParticleField } from '@/components/particles/ParticleField'
-import { HeroSection } from '@/components/sections/HeroSection'
-import { AboutSection } from '@/components/sections/AboutSection'
-import { ProjectsSection } from '@/components/sections/ProjectsSection'
-import { SkillsSection } from '@/components/sections/SkillsSection'
-import { ContactSection } from '@/components/sections/ContactSection'
-import { HANDLE } from '@/lib/profile-data'
+import Link from 'next/link'
+import { getPosts } from '@/lib/posts'
 
 export default function Page() {
+  const posts = getPosts()
+
   return (
-    <>
-      <ParticleField mainText={HANDLE.replace(/\d+$/, '')} subText="BAE JAEHYEON" subScale={0.6} />
-      <main className="flex w-full flex-col items-stretch">
-        <HeroSection />
-        <AboutSection />
-        <ProjectsSection />
-        <SkillsSection />
-        <ContactSection />
-      </main>
-    </>
+    <ul className="divide-y divide-text/10">
+      {posts.map((post) => (
+        <li key={post.slug} className="py-5 first:pt-0">
+          <Link href={`/posts/${post.slug}`} className="group block">
+            <time className="text-sm text-faint">{post.date}</time>
+            <h2 className="text-lg font-semibold group-hover:underline underline-offset-4">
+              {post.title}
+            </h2>
+            {post.description && <p className="text-muted">{post.description}</p>}
+          </Link>
+        </li>
+      ))}
+      {posts.length === 0 && <li className="text-muted">아직 글이 없습니다.</li>}
+    </ul>
   )
 }
