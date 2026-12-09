@@ -2,27 +2,32 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { BackArrow, PostView, backClass } from '@/components/PostView'
-import { getPost, getPosts, toHtml } from '@/lib/posts'
+import { KINDS, getPost, getPosts, isKind, toHtml } from '@/lib/posts'
 
-type Props = { params: Promise<{ slug: string }> }
+type Props = { params: Promise<{ kind: string; slug: string }> }
 
 export function generateStaticParams() {
-  return getPosts().map((p) => ({ slug: p.slug }))
+  return KINDS.flatMap((kind) => getPosts(kind).map((p) => ({ kind, slug: p.slug })))
+}
+
+async function load(params: Props['params']) {
+  const { kind, slug } = await params
+  return isKind(kind) ? { kind, post: getPost(kind, slug) } : { kind, post: undefined }
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const post = getPost((await params).slug)
+  const { post } = await load(params)
   return { title: post?.title, description: post?.description }
 }
 
 export default async function PostPage({ params }: Props) {
-  const post = getPost((await params).slug)
+  const { kind, post } = await load(params)
   if (!post) notFound()
 
   return (
     <PostView
       back={
-        <Link href="/" className={backClass}>
+        <Link href={`/${kind}`} className={backClass}>
           <BackArrow />
           돌아가기
         </Link>

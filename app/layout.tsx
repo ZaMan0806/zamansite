@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { Nav } from '@/components/Nav'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -16,10 +17,11 @@ export default function RootLayout({
     <html lang="ko">
       <body>
         <div className="mx-auto max-w-4xl px-6 py-16">
-          <header className="mb-16">
+          <header className="mb-16 flex items-center justify-between">
             <Link href="/" className="text-lg font-semibold">
               ZaMan
             </Link>
+            <Nav />
           </header>
           <main>{children}</main>
         </div>

@@ -7,9 +7,10 @@ import { BackArrow, PostView, backClass } from '@/components/PostView'
 
 const STORAGE_KEY = 'write-draft'
 
-type Draft = { slug: string; title: string; date: string; description: string; body: string }
+type Draft = { kind: 'blog' | 'diary'; slug: string; title: string; date: string; description: string; body: string }
 
 const fresh = (): Draft => ({
+  kind: 'blog',
   slug: '',
   title: '',
   date: new Date().toLocaleDateString('sv-SE'),
@@ -40,7 +41,7 @@ function EditorInner() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(draft))
   }, [draft])
 
-  const set = (key: keyof Draft) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+  const set = (key: keyof Draft) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     setDraft((d) => ({ ...d, [key]: e.target.value }))
 
   const markdown = `---\ntitle: ${JSON.stringify(draft.title)}\ndate: ${draft.date}\ndescription: ${JSON.stringify(draft.description)}\n---\n\n${draft.body}\n`
@@ -91,6 +92,17 @@ function EditorInner() {
     <div className="flex flex-col gap-6">
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="flex flex-col gap-1 text-sm text-muted">
+          분류
+          <select className={field + ' text-text'} value={draft.kind} onChange={set('kind')}>
+            <option value="blog">Blog</option>
+            <option value="diary">Diary</option>
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 text-sm text-muted">
+          날짜
+          <input type="date" className={field + ' text-text'} value={draft.date} onChange={set('date')} />
+        </label>
+        <label className="flex flex-col gap-1 text-sm text-muted">
           제목
           <input className={field + ' text-text'} value={draft.title} onChange={set('title')} />
         </label>
@@ -100,14 +112,10 @@ function EditorInner() {
             className={field + ' text-text'}
             value={draft.slug}
             onChange={set('slug')}
-            placeholder="my-post → /posts/my-post"
+            placeholder={`my-post → content/${draft.kind}/my-post.md`}
           />
         </label>
-        <label className="flex flex-col gap-1 text-sm text-muted">
-          날짜
-          <input type="date" className={field + ' text-text'} value={draft.date} onChange={set('date')} />
-        </label>
-        <label className="flex flex-col gap-1 text-sm text-muted">
+        <label className="flex flex-col gap-1 text-sm text-muted sm:col-span-2">
           한 줄 요약
           <input className={field + ' text-text'} value={draft.description} onChange={set('description')} />
         </label>

@@ -2,7 +2,12 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { marked } from 'marked'
 
-const POSTS_DIR = path.join(process.cwd(), 'posts')
+const CONTENT_DIR = path.join(process.cwd(), 'content')
+
+// Each kind is a tab, a URL prefix (/blog, /diary) and a folder under content/.
+export const KINDS = ['blog', 'diary'] as const
+export type Kind = (typeof KINDS)[number]
+export const isKind = (s: string): s is Kind => (KINDS as readonly string[]).includes(s)
 
 export type Post = {
   slug: string
@@ -31,17 +36,18 @@ function parse(slug: string, raw: string): Post {
   }
 }
 
-export function getPosts(): Post[] {
-  if (!fs.existsSync(POSTS_DIR)) return []
+export function getPosts(kind: Kind): Post[] {
+  const dir = path.join(CONTENT_DIR, kind)
+  if (!fs.existsSync(dir)) return []
   return fs
-    .readdirSync(POSTS_DIR)
+    .readdirSync(dir)
     .filter((f) => f.endsWith('.md'))
-    .map((f) => parse(f.replace(/\.md$/, ''), fs.readFileSync(path.join(POSTS_DIR, f), 'utf8')))
+    .map((f) => parse(f.replace(/\.md$/, ''), fs.readFileSync(path.join(dir, f), 'utf8')))
     .sort((a, b) => b.date.localeCompare(a.date))
 }
 
-export function getPost(slug: string): Post | undefined {
-  return getPosts().find((p) => p.slug === slug)
+export function getPost(kind: Kind, slug: string): Post | undefined {
+  return getPosts(kind).find((p) => p.slug === slug)
 }
 
 // Markdown is authored only by the site owner, so rendering raw HTML is fine.
