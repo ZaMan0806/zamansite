@@ -2,7 +2,8 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { BackArrow, PostView, backClass } from '@/components/PostView'
-import { KINDS, getPost, getPosts, isKind, toHtml } from '@/lib/posts'
+import { toHtml } from '@/lib/markdown'
+import { KINDS, getPost, getPosts, isKind } from '@/lib/posts'
 
 type Props = { params: Promise<{ kind: string; slug: string }> }
 

@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import dynamic from 'next/dynamic'
-import { marked } from 'marked'
 import { BackArrow, PostView, backClass } from '@/components/PostView'
+import { toHtml } from '@/lib/markdown'
 
 const STORAGE_KEY = 'write-draft'
 
@@ -83,7 +83,7 @@ function EditorInner() {
         }
         title={draft.title}
         date={draft.date}
-        html={marked.parse(draft.body, { async: false })}
+        html={toHtml(draft.body)}
       />
     )
   }

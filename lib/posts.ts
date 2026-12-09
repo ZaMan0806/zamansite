@@ -1,6 +1,5 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { marked } from 'marked'
 
 const CONTENT_DIR = path.join(process.cwd(), 'content')
 
@@ -49,6 +48,3 @@ export function getPosts(kind: Kind): Post[] {
 export function getPost(kind: Kind, slug: string): Post | undefined {
   return getPosts(kind).find((p) => p.slug === slug)
 }
-
-// Markdown is authored only by the site owner, so rendering raw HTML is fine.
-export const toHtml = (md: string) => marked.parse(md, { async: false })
