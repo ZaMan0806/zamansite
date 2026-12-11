@@ -18,7 +18,20 @@ async function load(params: Props['params']) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { post } = await load(params)
-  return { title: post?.title, description: post?.description }
+  if (!post) return {}
+  return {
+    title: post.title,
+    description: post.description,
+    // Replaces the layout's openGraph as a whole, so siteName is repeated here.
+    openGraph: {
+      type: 'article',
+      siteName: 'ZaMan',
+      locale: 'ko_KR',
+      title: post.title,
+      description: post.description || undefined,
+      publishedTime: post.date || undefined,
+    },
+  }
 }
 
 export default async function PostPage({ params }: Props) {

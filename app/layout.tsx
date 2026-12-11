@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import Link from 'next/link'
 import { Nav } from '@/components/Nav'
 import './globals.css'
@@ -6,7 +6,11 @@ import './globals.css'
 export const metadata: Metadata = {
   title: { default: 'ZaMan', template: '%s · ZaMan' },
   description: 'ZaMan의 개인 블로그',
+  openGraph: { siteName: 'ZaMan', locale: 'ko_KR', type: 'website' },
 }
+
+// Also the colored side bar on Discord link embeds.
+export const viewport: Viewport = { themeColor: '#191919' }
 
 export default function RootLayout({
   children,
